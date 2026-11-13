@@ -36,7 +36,7 @@ Install Git, Bash, GNU Make 4.3+, native GCC/G++ with C++17, MinGW-w64 for
 Windows i686, GNU tar, gzip, zip/unzip and coreutils. On Debian/Ubuntu:
 
 ```sh
-sudo apt-get install build-essential git mingw-w64 zip unzip
+sudo apt-get install build-essential git mingw-w64 nsis zip unzip
 ```
 
 The Windows compiler commands default to `i686-w64-mingw32-gcc`,
@@ -142,14 +142,22 @@ This verifies the recorded sources, builds the selected profile and writes:
 
 ```text
 dist/
-  kw-plugins-v0.1.0-stable-202611121230-windows-x86.zip
-  kw-plugins-v0.1.0-stable-202611121230-sources.tar.gz
-  kw-plugins-v0.1.0-stable-202611121230-build-info.txt
-  kw-plugins-v0.1.0-stable-202611121230-SHA256SUMS
+  kw-suite-v0.1.0-stable-202611121230-windows-x86.zip
+  kw-suite-v0.1.0-stable-202611121230-setup.exe
+  kw-suite-v0.1.0-stable-202611121230-sources.tar.gz
+  kw-suite-v0.1.0-stable-202611121230-build-info.txt
+  kw-suite-v0.1.0-stable-202611121230-SHA256SUMS
 ```
 
-The ZIP contains the ready-to-copy runtime layout, component notices and build
-information. The source archive contains the composition and complete tracked
+The ZIP contains `kw-suite-setup.exe`, the ready-to-copy layout under `runtime/`, component
+notices and build information. Its installer is identical to the standalone EXE.
+Setup detects registered game locations, supports manual selection, preserves
+edited INIs/manifests and registers an uninstaller. The same installer core is
+used by the standalone loader. See the [installation guide](kw_modloader/docs/INSTALLING.md)
+for Wine, conflicts and shared file ownership. Runtime packages contain no SDK
+headers/import libraries; developers build against a tagged loader checkout.
+`make installer VERSION=...` builds a local setup without publishing/installing.
+The source archive contains the composition and complete tracked
 sources of the selected components, including their notices/build scripts.
 It can build the selected bundle without fetching submodules; its Git-based
 release targets require an actual Git checkout. Unselected component sources,
@@ -175,7 +183,7 @@ Use the pinned SDK's normal `build/bin` and `build/lib` for release artifacts.
 Checksums can be verified from `dist/`:
 
 ```sh
-sha256sum -c kw-plugins-v0.1.0-stable-202611121230-SHA256SUMS
+sha256sum -c kw-suite-v0.1.0-stable-202611121230-SHA256SUMS
 ```
 
 ## GitHub Actions
@@ -187,12 +195,12 @@ The workflow builds automatically only when a **new `v*` tag** is pushed.
 Ordinary branch pushes, pull requests, moved tags and deleted tags do not build.
 Manual runs build the same published `stable` selection. The job checks packaging fixtures,
 initializes only the chosen submodules, builds with two jobs, then uploads the
-four files from `dist/` as one Actions artifact set retained for 30 days.
+five files from `dist/` as one Actions artifact set retained for 30 days.
 
 Tag builds use the tag as the version. Manual branch builds use `ci-<commit>`.
 After a successful new-tag build, the workflow also creates a
 [GitHub Release](https://github.com/kwnative/kw-suite/releases) and attaches all
-four files. Tags containing a hyphen, such as `v0.1.0-alpha.1`, are marked as
+five files. Tags containing a hyphen, such as `v0.1.0-alpha.1`, are marked as
 prereleases and not latest. Other version tags produce normal releases.
 The build job requests `contents: write` for release creation and asset upload.
 The release stays a draft until all files have uploaded successfully. Existing

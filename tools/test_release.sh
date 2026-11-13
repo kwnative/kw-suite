@@ -22,8 +22,15 @@ for component in kw_modloader kw_plugin_ui; do
     git -C "$project/$component" config user.name 'Packaging fixture'
     git -C "$project/$component" config user.email 'fixture@example.invalid'
     printf '%s source\n' "$component" > "$project/$component/source.txt"
+    if [[ $component == kw_modloader ]]; then
+        mkdir -p "$project/$component/tools"
+        cp "$root/kw_modloader/tools/package_artifacts.sh" "$project/$component/tools/"
+        mkdir -p "$project/$component/build/host"
+        printf '#!/bin/sh\nexit 0\n' > "$project/$component/build/host/kw_install"
+        chmod +x "$project/$component/build/host/kw_install"
+    fi
     printf '/build/\n' > "$project/$component/.gitignore"
-    git -C "$project/$component" add source.txt .gitignore
+    git -C "$project/$component" add .
     git -C "$project/$component" commit -qm 'Fixture component'
     revision=$(git -C "$project/$component" rev-parse HEAD)
     git -C "$project" update-index --add --cacheinfo "160000,$revision,$component"
@@ -81,11 +88,17 @@ bundle="$project/build/stable/bundle"
 mkdir -p "$bundle"
 printf 'fixture runtime only\n' > "$bundle/dinput8.dll"
 printf '{}\n' > "$bundle/bundle-manifest.json"
+printf 'MZ fixture setup\n' > "$project/build/stable/kw-suite-setup.exe"
+{
+    printf 'format=kw-installer-build-v1\nproduct=kw-suite\nversion=v0.0.0-test\n'
+    printf 'payload_sha256=%s\n' "$(sha256sum "$bundle/bundle-manifest.json" | cut -d' ' -f1)"
+    printf 'setup_sha256=%s\n' "$(sha256sum "$project/build/stable/kw-suite-setup.exe" | cut -d' ' -f1)"
+} > "$project/build/stable/kw-suite-setup.exe.installer-info"
 export BUILD_TIMESTAMP=202611121230
 reject env BUILD_TIMESTAMP=bad bash "$project/tools/release.sh" \
     package stable v0.0.0-test "$bundle" "$project/dist" "${selected[@]}"
 run package stable v0.0.0-test "$bundle" "$project/dist" "${selected[@]}"
-name=kw-plugins-v0.0.0-test-stable-202611121230
+name=kw-suite-v0.0.0-test-stable-202611121230
 (cd "$project/dist" && sha256sum -c "$name-SHA256SUMS")
 tar -tzf "$project/dist/$name-sources.tar.gz" > "$scratch/source-list.txt"
 grep -qx "$name/kw_modloader/source.txt" "$scratch/source-list.txt"
@@ -95,7 +108,9 @@ grep -qx "$name/kw_plugin_ui/source.txt" "$scratch/source-list.txt"
 ! grep -Eq '/\.git/|/build/' "$scratch/source-list.txt"
 unzip -Z1 "$project/dist/$name-windows-x86.zip" > "$scratch/binary-list.txt"
 grep -qx BUILD-INFO.txt "$scratch/binary-list.txt"
-grep -qx dinput8.dll "$scratch/binary-list.txt"
+grep -qx runtime/dinput8.dll "$scratch/binary-list.txt"
+grep -qx kw-suite-setup.exe "$scratch/binary-list.txt"
+unzip -p "$project/dist/$name-windows-x86.zip" kw-suite-setup.exe | cmp - "$project/dist/$name-setup.exe"
 grep -qx timestamp_utc=202611121230 "$project/dist/$name-build-info.txt"
 reject run package stable v0.0.0-test "$bundle" "$project/dist" "${selected[@]}"
 

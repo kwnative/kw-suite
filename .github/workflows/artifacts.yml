@@ -27,11 +27,11 @@ jobs:
       - name: Install Linux build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential mingw-w64 zip
-      - name: Check packaging fixtures
-        run: make test
+          sudo apt-get install -y build-essential mingw-w64 nsis zip
       - name: Initialize only selected pinned components
         run: make checkout PROFILE="$PROFILE"
+      - name: Check packaging fixtures
+        run: make test
       - name: Select version and UTC timestamp
         id: metadata
         shell: bash
@@ -50,7 +50,7 @@ jobs:
       - name: Upload artifact set
         uses: actions/upload-artifact@v4
         with:
-          name: kw-plugins-${{ steps.metadata.outputs.version }}-${{ env.PROFILE }}-${{ steps.metadata.outputs.timestamp }}
+          name: kw-suite-${{ steps.metadata.outputs.version }}-${{ env.PROFILE }}-${{ steps.metadata.outputs.timestamp }}
           path: dist/*
           if-no-files-found: error
           compression-level: 0

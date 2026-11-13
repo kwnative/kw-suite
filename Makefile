@@ -22,6 +22,7 @@ BUNDLE_DIR ?= $(REPOS_ROOT)/build/$(PROFILE)/bundle
 DIST_DIR ?= $(REPOS_ROOT)/dist
 VERSION ?= dev-$(shell git -C "$(REPOS_ROOT)" rev-parse --short=12 HEAD 2>/dev/null || printf uncommitted)
 BUILD_TIMESTAMP ?= $(shell date -u +%Y%m%d%H%M)
+SETUP_EXE ?= $(REPOS_ROOT)/build/$(PROFILE)/kw-suite-setup.exe
 .PHONY: all loader $(PLUGINS) example bundle stage checkout print-components verify artifacts test
 .DEFAULT_GOAL := all
 all: loader $(BUNDLE_PLUGINS)
@@ -58,10 +59,18 @@ bundle:
 	    --overlay "$(KWMOD_SDK_ROOT)/build/bundle" \
 	    $(foreach plugin,$(BUNDLE_PLUGINS),--overlay "$(REPOS_ROOT)/$(plugin)/build/bundle")
 stage: bundle
+.PHONY: installer
+installer: bundle
+	$(MAKE) -C "$(KWMOD_SDK_ROOT)" installer-tools
+	@set -e; mkdir -p "$(dir $(SETUP_EXE))"; work=$$(mktemp -d "$(dir $(SETUP_EXE))/.setup.XXXXXXXX"); \
+	trap 'rm -rf -- "$$work"' EXIT; \
+	KWMOD_INSTALL_HELPER="$(KWMOD_SDK_ROOT)/build/installer/kw_install.exe" \
+	    bash "$(KWMOD_SDK_ROOT)/tools/build_installer.sh" kw-suite "$(VERSION)" "$(BUNDLE_DIR)" "$$work/kw-suite-setup.exe"; \
+	mv -- "$$work/kw-suite-setup.exe" "$(SETUP_EXE)"; mv -- "$$work/kw-suite-setup.exe.installer-info" "$(SETUP_EXE).installer-info"
 # Verification precedes building, and repeats before packaging to catch edits during a build.
 artifacts: verify
-	$(MAKE) -C "$(REPOS_ROOT)" bundle
-	BUILD_TIMESTAMP="$(BUILD_TIMESTAMP)" bash "$(REPOS_ROOT)/tools/release.sh" \
+	$(MAKE) -C "$(REPOS_ROOT)" installer VERSION="$(VERSION)"
+	KWMOD_SETUP_EXE="$(SETUP_EXE)" BUILD_TIMESTAMP="$(BUILD_TIMESTAMP)" bash "$(REPOS_ROOT)/tools/release.sh" \
 	    package "$(PROFILE)" "$(VERSION)" "$(BUNDLE_DIR)" "$(DIST_DIR)" $(COMPONENTS)
 test:
 	bash "$(REPOS_ROOT)/tools/test_release.sh"

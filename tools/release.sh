@@ -60,26 +60,14 @@ verify
 [[ -z $(find "$bundle" -type l -print -quit) ]] || die 'bundle contains a symlink'
 mkdir -p -- "$output"
 output=$(cd -- "$output" && pwd -P)
-name="kw-plugins-$version-$profile-$timestamp"
-binary="$name-windows-x86.zip"
-sources="$name-sources.tar.gz"
-info="$name-build-info.txt"
-checksums="$name-SHA256SUMS"
-lock="$output/.$name.lock"
-mkdir -- "$lock" || die 'another writer holds this artifact name'
-work=''
-cleanup() {
-    [[ -z $work ]] || rm -rf -- "$work"
-    rmdir -- "$lock"
-}
-trap cleanup EXIT
+name="kw-suite-$version-$profile-$timestamp"
+setup=${KWMOD_SETUP_EXE:-$root/build/$profile/kw-suite-setup.exe}
+[[ -f $setup ]] || die 'build the Suite installer first'
+work=$(mktemp -d "$output/.$name.source.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
-for file in "$binary" "$sources" "$info" "$checksums"; do
-    [[ ! -e $output/$file ]] || die "artifact already exists: $file; choose another VERSION or archive/remove the old set"
-done
-work=$(mktemp -d "$output/.$name.XXXXXXXX")
-mkdir -p "$work/runtime" "$work/source/$name"
+mkdir -p "$work/source/$name"
 
 {
     printf 'format=kw-plugins-build-v1\nversion=%s\nprofile=%s\n' "$version" "$profile"
@@ -93,11 +81,7 @@ mkdir -p "$work/runtime" "$work/source/$name"
     printf 'windows_cc=%s\n' "$("${WINDOWS_CC:-i686-w64-mingw32-gcc}" --version | sed -n '1p')"
     printf 'windows_cxx=%s\n' "$("${WINDOWS_CXX:-i686-w64-mingw32-g++}" --version | sed -n '1p')"
     printf 'host_cxx=%s\n' "$("${HOST_CXX:-c++}" --version | sed -n '1p')"
-} > "$work/$info"
-
-cp -a -- "$bundle/." "$work/runtime/"
-cp -- "$work/$info" "$work/runtime/BUILD-INFO.txt"
-(cd -- "$work/runtime" && zip -q -r "$work/$binary" .)
+} > "$work/build-info.txt"
 
 # git archive excludes .git, ignored output, operator files and uncommitted content.
 git -C "$root" archive --format=tar HEAD | tar -xf - -C "$work/source/$name"
@@ -105,12 +89,8 @@ for component in "${components[@]}"; do
     git -C "$root/$component" archive --format=tar --prefix="$component/" HEAD |
         tar -xf - -C "$work/source/$name"
 done
-cp -- "$work/$info" "$work/source/$name/RELEASE-BUILD-INFO.txt"
-tar --sort=name -cf - -C "$work/source" "$name" | gzip -n > "$work/$sources"
-(cd -- "$work" && sha256sum "$binary" "$sources" "$info" > "$checksums")
+cp -- "$work/build-info.txt" "$work/source/$name/RELEASE-BUILD-INFO.txt"
+tar --sort=name -cf - -C "$work/source" "$name" | gzip -n > "$work/sources.tar.gz"
 # Catch source edits or changed pins during packaging too.
 verify
-for file in "$binary" "$sources" "$info" "$checksums"; do
-    mv -- "$work/$file" "$output/$file"
-done
-printf 'ARTIFACTS %s\n' "$output/$name"
+bash "$root/kw_modloader/tools/package_artifacts.sh" "$name" "$bundle" "$setup" "$work/sources.tar.gz" "$work/build-info.txt" "$output"
