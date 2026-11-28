@@ -149,10 +149,16 @@ dist/
   kw-suite-v0.1.0-stable-202611121230-SHA256SUMS
 ```
 
-The ZIP contains `kw-suite-setup.exe`, the ready-to-copy layout under `runtime/`, component
-notices and build information. Its installer is identical to the standalone EXE.
+The three primary assets are independent: `*-setup.exe` is the executable
+installer, `*-windows-x86.zip` contains the ready-to-copy layout under `runtime/`
+with notices and manual installation instructions, and `*-sources.tar.gz` contains
+the matching source code. The runtime ZIP contains no installer. Build information
+and SHA256 checksums are supplied as additional release assets.
 Setup detects registered game locations, supports manual selection, preserves
-edited INIs/manifests and registers an uninstaller. The same installer core is
+edited INIs/manifests and registers an uninstaller. Rerunning setup reconciles
+the installed-file receipt with the new release, removes obsolete managed
+plugins/runtime files, and archives edited retired files before removal.
+Unrelated files and shared loader ownership are preserved. The same installer core is
 used by the standalone loader. See the [installation guide](kw_modloader/docs/INSTALLING.md)
 for Wine, conflicts and shared file ownership. Runtime packages contain no SDK
 headers/import libraries; developers build against a tagged loader checkout.
@@ -256,8 +262,8 @@ Use a new version tag for the next release instead of moving an existing tag.
 
 ## Manual installation
 
-Close the game. Extract the runtime ZIP into the directory containing
-`cnc3ep1.dat`, normally `<game>/RetailExe/1.2`, preserving `plugins/`, `docs/`
+Close the game. Extract the runtime ZIP, then copy the **contents of `runtime/`**
+into the directory containing `cnc3ep1.dat`, normally `<game>/RetailExe/1.2`, preserving `plugins/`, `docs/`
 and `licenses/`. Keep `winmm.dll`, `kw_runtime.dll` and `kw_engine.dll` together;
 the loader is required to load the plugin manifests. Preserve customized INIs
 on upgrades and merge any new settings from the supplied templates.

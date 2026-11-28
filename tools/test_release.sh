@@ -109,8 +109,11 @@ grep -qx "$name/kw_plugin_ui/source.txt" "$scratch/source-list.txt"
 unzip -Z1 "$project/dist/$name-windows-x86.zip" > "$scratch/binary-list.txt"
 grep -qx BUILD-INFO.txt "$scratch/binary-list.txt"
 grep -qx runtime/winmm.dll "$scratch/binary-list.txt"
-grep -qx kw-suite-setup.exe "$scratch/binary-list.txt"
-unzip -p "$project/dist/$name-windows-x86.zip" kw-suite-setup.exe | cmp - "$project/dist/$name-setup.exe"
+! grep -Eq '(^|/)(kw-suite-setup\.exe|kw-modloader-setup\.exe|INSTALLER-INFO\.txt)$' "$scratch/binary-list.txt"
+cmp "$project/build/stable/kw-suite-setup.exe" "$project/dist/$name-setup.exe"
+unzip -p "$project/dist/$name-windows-x86.zip" runtime/winmm.dll | cmp - "$bundle/winmm.dll"
+unzip -p "$project/dist/$name-windows-x86.zip" README-install.txt | grep -q 'separate'
+! grep -Eq '\.(exe|dll|zip)$' "$scratch/source-list.txt"
 grep -qx timestamp_utc=202611121230 "$project/dist/$name-build-info.txt"
 reject run package stable v0.0.0-test "$bundle" "$project/dist" "${selected[@]}"
 
