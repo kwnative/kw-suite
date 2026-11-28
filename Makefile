@@ -19,11 +19,12 @@ ifneq ($(wildcard $(KWMOD_SDK_ROOT)/mk/stage_tool.mk),)
 include $(KWMOD_SDK_ROOT)/mk/stage_tool.mk
 endif
 BUNDLE_DIR ?= $(REPOS_ROOT)/build/$(PROFILE)/bundle
+COMPONENT_STAGE_DIR ?= $(REPOS_ROOT)/build/$(PROFILE)/components
 DIST_DIR ?= $(REPOS_ROOT)/dist
 VERSION ?= dev-$(shell git -C "$(REPOS_ROOT)" rev-parse --short=12 HEAD 2>/dev/null || printf uncommitted)
 BUILD_TIMESTAMP ?= $(shell date -u +%Y%m%d%H%M)
 SETUP_EXE ?= $(REPOS_ROOT)/build/$(PROFILE)/kw-suite-setup.exe
-.PHONY: all loader $(PLUGINS) example bundle stage checkout print-components verify artifacts test
+.PHONY: all loader $(PLUGINS) example bundle stage install checkout print-components verify artifacts test
 .DEFAULT_GOAL := all
 all: loader $(BUNDLE_PLUGINS)
 loader:
@@ -47,18 +48,20 @@ verify:
 # Sequential staging avoids overlapping SDK writes in recursive plugin builds.
 # A single final inventory owns the composed output, not its source overlays.
 bundle:
-	$(MAKE) -C "$(KWMOD_SDK_ROOT)" BUNDLE_DIR="$(KWMOD_SDK_ROOT)/build/bundle" bundle
+	$(MAKE) -C "$(KWMOD_SDK_ROOT)" DESTDIR="$(COMPONENT_STAGE_DIR)/kw_modloader" install
 	@set -e; \
 	for plugin in $(BUNDLE_PLUGINS); do \
 	    $(MAKE) -C "$(REPOS_ROOT)/$$plugin" \
 	        KWMOD_SDK_ROOT="$(KWMOD_SDK_ROOT)" \
 	        KWMOD_BUNDLE_PROVIDERS="$(BUNDLE_PLUGINS)" \
-	        BUNDLE_DIR="$(REPOS_ROOT)/$$plugin/build/bundle" bundle; \
+	        DESTDIR="$(COMPONENT_STAGE_DIR)/$$plugin" install; \
 	done
 	"$(KWMOD_STAGE_TOOL)" --output "$(BUNDLE_DIR)" --component kw-composition \
-	    --overlay "$(KWMOD_SDK_ROOT)/build/bundle" \
-	    $(foreach plugin,$(BUNDLE_PLUGINS),--overlay "$(REPOS_ROOT)/$(plugin)/build/bundle")
+	    $(foreach component,$(COMPONENTS),--overlay "$(COMPONENT_STAGE_DIR)/$(component)")
 stage: bundle
+install:
+	@test -n "$(strip $(DESTDIR))" || { echo 'Set DESTDIR to a dedicated Suite staging directory.' >&2; exit 2; }
+	$(MAKE) -C "$(REPOS_ROOT)" BUNDLE_DIR="$(DESTDIR)" bundle
 .PHONY: installer
 installer: bundle
 	$(MAKE) -C "$(KWMOD_SDK_ROOT)" installer-tools

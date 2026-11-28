@@ -56,7 +56,7 @@ esac
 timestamp=${BUILD_TIMESTAMP:-$(date -u +%Y%m%d%H%M)}
 [[ $timestamp =~ ^[0-9]{12}$ ]] || die 'BUILD_TIMESTAMP must use UTC YYYYMMDDHHmm (12 digits)'
 verify
-[[ -f $bundle/bundle-manifest.json && -f $bundle/dinput8.dll ]] || die 'build the composed bundle first'
+[[ -f $bundle/bundle-manifest.json ]] || die 'build the composed bundle first'
 [[ -z $(find "$bundle" -type l -print -quit) ]] || die 'bundle contains a symlink'
 mkdir -p -- "$output"
 output=$(cd -- "$output" && pwd -P)

@@ -21,7 +21,7 @@ dist/                       # Ignored binary/source archives and checksums
 
 | Component | Purpose |
 | --- | --- |
-| [kw_modloader](https://github.com/kwnative/kw_modloader) | DirectInput entry point, lifecycle, patch ownership and shared engine SDK. |
+| [kw_modloader](https://github.com/kwnative/kw_modloader) | WinMM entry point, lifecycle, patch ownership and shared engine SDK. |
 | [kw_plugin_ui](https://github.com/kwnative/kw_plugin_ui) | Chat readability, menus, scaling and graphics presentation. |
 | [kw_plugin_gameplay](https://github.com/kwnative/kw_plugin_gameplay) | Native input and Attack-Move preservation. |
 | [kw_plugin_pacing](https://github.com/kwnative/kw_plugin_pacing) | Native wait and timer-resolution policy. |
@@ -258,14 +258,29 @@ Use a new version tag for the next release instead of moving an existing tag.
 
 Close the game. Extract the runtime ZIP into the directory containing
 `cnc3ep1.dat`, normally `<game>/RetailExe/1.2`, preserving `plugins/`, `docs/`
-and `licenses/`. Keep `dinput8.dll`, `kw_runtime.dll` and `kw_engine.dll` together;
+and `licenses/`. Keep `winmm.dll`, `kw_runtime.dll` and `kw_engine.dll` together;
 the loader is required to load the plugin manifests. Preserve customized INIs
 on upgrades and merge any new settings from the supplied templates.
 
-On Wine, use native-first `dinput8` loading if it is not already configured.
-Only the modloader supplies this DirectInput proxy; other proxies need explicit
-integration. There is no live `make install` target. `BUNDLE_DIR` must never point
-to an installed game. No target launches a game or copies game/mod assets.
+On Wine, use native-first `winmm` loading if it is not already configured.
+Only the modloader supplies this WinMM proxy; other proxies need explicit
+integration.
+
+For a custom staging destination, run:
+
+```sh
+make install DESTDIR=/absolute/path/to/kw-suite-payload
+```
+
+Suite calls each selected component's `install DESTDIR=...` target into its own
+directory under `build/stable/components/`, then composes their inventories into
+the final payload. Each component owns its filenames and directory layout;
+Suite does not maintain a separate DLL/config/manifest list. `make bundle` remains
+available with the default output at `build/stable/bundle/`.
+
+`DESTDIR` and `BUNDLE_DIR` must select dedicated staging directories, never an
+installed game. The staging tool rejects unrelated existing files. Use the setup
+EXE for managed game installation. No Make target launches a game or copies game assets.
 
 ## Checks and licensing
 

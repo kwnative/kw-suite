@@ -86,7 +86,7 @@ reject run package stable ../bad "$project/build/bundle" "$project/dist" "${sele
 
 bundle="$project/build/stable/bundle"
 mkdir -p "$bundle"
-printf 'fixture runtime only\n' > "$bundle/dinput8.dll"
+printf 'fixture runtime only\n' > "$bundle/winmm.dll"
 printf '{}\n' > "$bundle/bundle-manifest.json"
 printf 'MZ fixture setup\n' > "$project/build/stable/kw-suite-setup.exe"
 {
@@ -108,7 +108,7 @@ grep -qx "$name/kw_plugin_ui/source.txt" "$scratch/source-list.txt"
 ! grep -Eq '/\.git/|/build/' "$scratch/source-list.txt"
 unzip -Z1 "$project/dist/$name-windows-x86.zip" > "$scratch/binary-list.txt"
 grep -qx BUILD-INFO.txt "$scratch/binary-list.txt"
-grep -qx runtime/dinput8.dll "$scratch/binary-list.txt"
+grep -qx runtime/winmm.dll "$scratch/binary-list.txt"
 grep -qx kw-suite-setup.exe "$scratch/binary-list.txt"
 unzip -p "$project/dist/$name-windows-x86.zip" kw-suite-setup.exe | cmp - "$project/dist/$name-setup.exe"
 grep -qx timestamp_utc=202611121230 "$project/dist/$name-build-info.txt"
