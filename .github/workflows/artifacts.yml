@@ -31,7 +31,9 @@ jobs:
       - name: Initialize only selected pinned components
         run: make checkout PROFILE="$PROFILE"
       - name: Check packaging fixtures
-        run: make test
+        run: |
+          make test
+          make -C kw_modloader test-installer-script
       - name: Select version and UTC timestamp
         id: metadata
         shell: bash
