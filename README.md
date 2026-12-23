@@ -299,3 +299,7 @@ N.Leiten. See [LICENSE](LICENSE). Component code retains its own license and
 permissions: the loader SDK is MIT; loader/plugin implementations and upstream
 code carry their documented terms. Bundle inventories do not replace matching
 source distribution obligations; consult each component's licensing notices.
+
+Runtime logs from the loader and all plugins belong in
+`RetailExe/1.2/plugins/logs/`. This is also a requirement for future components;
+see [the logging policy](kw_modloader/docs/LOGGING_POLICY.md).
