@@ -26,6 +26,7 @@ dist/                       # Ignored binary/source archives and checksums
 | [kw_plugin_gameplay](https://github.com/kwnative/kw_plugin_gameplay) | Native input and Attack-Move preservation. |
 | [kw_plugin_pacing](https://github.com/kwnative/kw_plugin_pacing) | Native wait and timer-resolution policy. |
 | [kw_plugin_fps_patch](https://github.com/kwnative/kw_plugin_fps_patch) | Rendering framerate, interpolation and adaptive scheduling. |
+| [kw_plugin_audio](https://github.com/kwnative/kw_plugin_audio) | Game-local Bluetooth microphone routing to preserve Stereo playback. |
 
 Unreleased local plugins are not submodules or release components. Their ignored
 working directories may remain alongside the published components for development.
@@ -105,7 +106,7 @@ checking out another bundle revision or running submodule update.
 
 | Profile | Selection |
 | --- | --- |
-| `stable` (default) | Loader, UI, gameplay, pacing and FPS. |
+| `stable` (default) | Loader, UI, gameplay, pacing, FPS and audio. |
 
 ```sh
 make print-components PROFILE=stable

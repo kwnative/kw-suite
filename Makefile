@@ -8,7 +8,7 @@ ifneq ($(PROFILE),stable)
 $(error PROFILE must be stable; unreleased components are not part of this suite)
 endif
 include $(PROFILE_FILE)
-PLUGINS := kw_plugin_ui kw_plugin_gameplay kw_plugin_pacing kw_plugin_fps_patch
+PLUGINS := kw_plugin_ui kw_plugin_gameplay kw_plugin_pacing kw_plugin_fps_patch kw_plugin_audio
 ifneq ($(filter-out $(PLUGINS),$(BUNDLE_PLUGINS)),)
 $(error Unknown BUNDLE_PLUGINS entry: $(filter-out $(PLUGINS),$(BUNDLE_PLUGINS)))
 endif

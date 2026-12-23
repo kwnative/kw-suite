@@ -13,3 +13,6 @@
 [submodule "kw_plugin_fps_patch"]
 	path = kw_plugin_fps_patch
 	url = ../kw_plugin_fps_patch.git
+[submodule "kw_plugin_audio"]
+	path = kw_plugin_audio
+	url = ../kw_plugin_audio.git
